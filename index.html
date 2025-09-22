@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Restaurant Food Ordering System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    h2 {
+      background-color: #9c2ecb;
+      color: white;
+      padding: 20px;
+      margin: 0;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      font-size: 16px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #219150;
+    }
+
+    #result {
+      background-color: #ecf0f1;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🍽️ Restaurant Food Ordering System</h2>
+
+  <div class="container">
+    <label>Is Restaurant Open?</label>
+    <select id="openStatus">
+      <option value="true">Yes</option>
+      <option value="false">No</option>
+    </select>
+
+    <label>Total Order Amount (₹):</label>
+    <input type="number" id="orderAmount" placeholder="Enter order amount">
+
+    <label>Select Menu Item:</label>
+    <select id="menuItem">
+      <option value="1">Pizza</option>
+      <option value="2">Burger</option>
+      <option value="3">Pasta</option>
+      <option value="4">Salad</option>
+    </select>
+
+    <label>Delivery Location:</label>
+    <select id="location">
+      <option value="nearby">Nearby</option>
+      <option value="far">Far</option>
+    </select>
+
+    <button onclick="processOrder()">Place Order</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function processOrder() {
+      const openHours = document.getElementById("openStatus").value === "true";
+      const orderAmount = parseFloat(document.getElementById("orderAmount").value);
+      const menuItem = parseInt(document.getElementById("menuItem").value);
+      const deliveryLocation = document.getElementById("location").value;
+
+      let output = "";
+
+      // 1. Check if restaurant is open
+      if (!openHours) {
+        document.getElementById("result").innerHTML = "❌ Sorry, the restaurant is closed.";
+        return;
+      }
+
+      // 2. Free delivery if order ≥ ₹1000
+      let deliveryCharge = 0;
+      if (orderAmount >= 1000) {
+        output += "🚚 Free Delivery applied.<br>";
+      } else {
+        deliveryCharge = 50;
+        output += "ℹ️ ₹50 Delivery Charge added.<br>";
+      }
+
+      // 3. Preparation time
+      let prepTime = "";
+      if (orderAmount >= 2000) {
+        prepTime = "45 minutes";
+      } else if (orderAmount >= 1000) {
+        prepTime = "30 minutes";
+      } else {
+        prepTime = "20 minutes";
+      }
+      output += `⏱️ Preparation Time: ${prepTime}<br>`;
+
+      // 4. Menu item selection (switch)
+      let selectedItem = "";
+      switch (menuItem) {
+        case 1:
+          selectedItem = "Pizza";
+          break;
+        case 2:
+          selectedItem = "Burger";
+          break;
+        case 3:
+          selectedItem = "Pasta";
+          break;
+        case 4:
+          selectedItem = "Salad";
+          break;
+        default:
+          selectedItem = "Unknown Item";
+      }
+      output += `🍴 Selected Item: ${selectedItem}<br>`;
+
+      // 5. Delivery type (ternary)
+      const deliveryMsg = (deliveryLocation === "nearby") ? "🚀 Fast Delivery" : "📦 Normal Delivery";
+      output += `📍 Delivery Type: ${deliveryMsg}<br>`;
+
+      // 6. Combo offer (Pizza OR Pasta)
+      if (selectedItem === "Pizza" || selectedItem === "Pasta") {
+        output += "🎁 Italian Combo Offer Applied!<br>";
+      }
+
+      // Final price (if delivery charge added)
+      const finalTotal = orderAmount + deliveryCharge;
+      output += `<br><strong>💰 Total Payable: ₹${finalTotal.toFixed(2)}</strong>`;
+
+      document.getElementById("result").innerHTML = output;
+    }
+  </script>
+</body>
+</html>
